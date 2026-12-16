@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Special Question For You 💖</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        h1, h2, .font-cute {
+            font-family: 'Fredoka', sans-serif;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        @keyframes pulse-heart {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+        .animate-float {
+            animation: float 3.5s ease-in-out infinite;
+        }
+        .animate-heart {
+            animation: pulse-heart 1.5s ease-in-out infinite;
+        }
+        .confetti-piece {
+            position: fixed;
+            top: -20px;
+            z-index: 50;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+        /* Smooth runaway transition */
+        #no-btn {
+            transition: left 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        top 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        transform 0.2s ease;
+        }
+        #yes-btn {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        background-color 0.2s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-rose-100 via-pink-100 to-amber-50 flex flex-col items-center justify-center p-4 relative overflow-hidden">
+
+    <!-- Floating Decorative Hearts Background -->
+    <div id="bg-hearts" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- Top Customize Toggle Button -->
+    <button id="toggle-setup-btn" class="fixed top-4 right-4 z-40 bg-white/80 hover:bg-white backdrop-blur-md text-rose-500 font-medium text-xs sm:text-sm px-3.5 py-2 rounded-full shadow-md border border-rose-200 flex items-center gap-1.5 transition active:scale-95">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+        </svg>
+        <span>Customize Photo & Text</span>
+    </button>
+
+    <!-- Customization Drawer / Modal -->
+    <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-100 transform transition-all">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-rose-600">Personalize Card ✨</h2>
+                <button id="close-setup-btn" class="text-gray-400 hover:text-gray-600 p-1 rounded-full">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Photo Upload -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Her Photo (Tap to upload)</label>
+                    <label for="photo-input" class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-rose-300 rounded-2xl cursor-pointer bg-rose-50/50 hover:bg-rose-50 transition">
+                        <div class="flex flex-col items-center justify-center pt-2 pb-2 text-center px-2">
+                            <svg class="w-8 h-8 mb-1 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            <p class="text-xs text-rose-600 font-medium" id="upload-label">Choose a cute photo from your gallery</p>
+                        </div>
+                        <input id="photo-input" type="file" accept="image/*" class="hidden" />
+                    </label>
+                </div>
+
+                <!-- Main Question -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Your Question</label>
+                    <input type="text" id="question-input" value="Will you go out with me? 🥺" class="w-full px-4 py-2.5 rounded-xl border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 text-gray-800 text-sm" />
+                </div>
+
+                <!-- Subtitle -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Sweet Note (Optional)</label>
+                    <input type="text" id="subtitle-input" value="You're the prettiest girl in the world ✨" class="w-full px-4 py-2.5 rounded-xl border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 text-gray-800 text-sm" />
+                </div>
+
+                <!-- Success Message -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Message After She Says "Yes!"</label>
+                    <input type="text" id="success-input" value="Yay!! I knew you'd say yes! Love you! 💖🥰" class="w-full px-4 py-2.5 rounded-xl border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 text-gray-800 text-sm" />
+                </div>
+
+                <button id="save-setup-btn" class="w-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-semibold py-3 rounded-xl shadow-lg shadow-rose-200 transition active:scale-95">
+                    Apply Changes ✨
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Interactive Card -->
+    <main id="main-card" class="relative z-10 bg-white/85 backdrop-blur-xl rounded-[2rem] shadow-2xl shadow-rose-200/70 border border-white max-w-md w-full p-6 sm:p-8 text-center transition-all duration-500">
+        
+        <!-- Question State -->
+        <div id="question-view" class="flex flex-col items-center">
+            <!-- Photo Frame -->
+            <div class="relative mb-5 animate-float">
+                <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-3xl overflow-hidden border-4 border-white shadow-xl bg-rose-100 relative group">
+                    <img id="display-photo" 
+                         src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=500&q=80" 
+                         onerror="this.src='https://placehold.co/400x400/ffe4e6/e11d48?text=Her+Cute+Photo+%F0%9F%92%96'"
+                         alt="Special Someone" 
+                         class="w-full h-full object-cover" />
+                    <!-- Quick tap photo badge -->
+                    <button id="quick-photo-btn" title="Change photo" class="absolute bottom-2 right-2 bg-white/90 hover:bg-white text-rose-500 p-2 rounded-full shadow-md transition transform hover:scale-110">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </button>
+                </div>
+                <!-- Cute floating sticker -->
+                <div class="absolute -top-3 -right-3 bg-white rounded-full p-2 shadow-md text-2xl animate-heart">
+                    💖
+                </div>
+            </div>
+
+            <!-- Question Typography -->
+            <h1 id="display-question" class="text-2xl sm:text-3xl font-bold text-gray-800 mb-2 leading-tight">
+                Will you go out with me? 🥺
+            </h1>
+            <p id="display-subtitle" class="text-rose-500 font-medium text-sm sm:text-base mb-6">
+                You're the prettiest girl in the world ✨
+            </p>
+
+            <!-- Playful Dodge Counter Message -->
+            <div id="tease-banner" class="h-6 mb-4 flex items-center justify-center">
+                <span id="tease-text" class="text-xs sm:text-sm font-semibold text-pink-600 bg-pink-100/80 px-3 py-1 rounded-full opacity-0 transition-opacity duration-300">
+                    Nice try! 😜
+                </span>
+            </div>
+
+            <!-- Buttons Area -->
+            <div id="buttons-container" class="flex items-center justify-center gap-4 w-full min-h-[64px] relative">
+                <button id="yes-btn" class="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-cute font-bold text-lg sm:text-xl px-8 py-3.5 rounded-2xl shadow-lg shadow-rose-300/80 cursor-pointer z-20 active:scale-95">
+                    Yes! 💖
+                </button>
+
+                <button id="no-btn" class="bg-gray-100 hover:bg-gray-200 text-gray-600 font-cute font-semibold text-base sm:text-lg px-6 py-3.5 rounded-2xl shadow-md border border-gray-200 cursor-pointer z-30">
+                    No 😢
+                </button>
+            </div>
+        </div>
+
+        <!-- Celebration State (Hidden Initially) -->
+        <div id="success-view" class="hidden flex-col items-center py-4">
+            <div class="relative mb-5">
+                <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-full overflow-hidden border-4 border-rose-400 shadow-2xl mx-auto animate-heart">
+                    <img id="success-photo" 
+                         src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=500&q=80" 
+                         onerror="this.src='https://placehold.co/400x400/ffe4e6/e11d48?text=YAY!+%F0%9F%92%96'"
+                         alt="Happy Moment" 
+                         class="w-full h-full object-cover" />
+                </div>
+                <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-rose-500 text-white text-xs font-bold px-4 py-1 rounded-full shadow-md whitespace-nowrap">
+                    OFFICIALLY YES! 🎉
+                </div>
+            </div>
+
+            <h2 id="display-success" class="text-2xl sm:text-3xl font-bold text-rose-600 mb-3 leading-snug">
+                Yay!! I knew you'd say yes! Love you! 💖🥰
+            </h2>
+            <p class="text-gray-500 text-sm mb-6">
+                Best decision ever! Screenshot this and send it to me 📸✨
+            </p>
+
+            <button id="replay-btn" class="text-rose-500 hover:text-rose-600 text-sm font-semibold underline underline-offset-4">
+                Replay again ↺
+            </button>
+        </div>
+
+    </main>
+
+    <script>
+        // Elements
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const teaseText = document.getElementById('tease-text');
+        const questionView = document.getElementById('question-view');
+        const successView = document.getElementById('success-view');
+        const replayBtn = document.getElementById('replay-btn');
+
+        // Setup Modal Elements
+        const toggleSetupBtn = document.getElementById('toggle-setup-btn');
+        const setupModal = document.getElementById('setup-modal');
+        const closeSetupBtn = document.getElementById('close-setup-btn');
+        const saveSetupBtn = document.getElementById('save-setup-btn');
+        const photoInput = document.getElementById('photo-input');
+        const quickPhotoBtn = document.getElementById('quick-photo-btn');
+        const uploadLabel = document.getElementById('upload-label');
+
+        const questionInput = document.getElementById('question-input');
+        const subtitleInput = document.getElementById('subtitle-input');
+        const successInput = document.getElementById('success-input');
+
+        const displayPhoto = document.getElementById('display-photo');
+        const successPhoto = document.getElementById('success-photo');
+        const displayQuestion = document.getElementById('display-question');
+        const displaySubtitle = document.getElementById('display-subtitle');
+        const displaySuccess = document.getElementById('display-success');
+
+        // Playful phrases when trying to click "No"
+        const funnyMessages = [
+            "Are you sure? 🥺",
+            "Nice try! Too slow 😜",
+            "Oops, missed me! 💨",
+            "Error 404: 'No' not found 🚫",
+            "Think again cutie! 💕",
+            "You can't catch me! 🏃‍♂️💨",
+            "Just press Yes already! 🥰",
+            "My button has ultra instinct ⚡",
+            "Wrong button! Look left 👉💖",
+            "Still trying? So stubborn 😂"
+        ];
+
+        const noButtonLabels = [
+            "No 😢",
+            "Are you sure?",
+            "Really?! 🥺",
+            "Pookie please",
+            "Don't do this 😭",
+            "Missed! 😜",
+            "Nope! 💨",
+            "Can't touch this"
+        ];
+
+        let dodgeCount = 0;
+        let yesScale = 1;
+        let isEscaping = false;
+
+        // Create floating background hearts
+        function initBackgroundHearts() {
+            const container = document.getElementById('bg-hearts');
+            const emojis = ['💖', '💕', '🌸', '✨', '💗', '💓'];
+            for (let i = 0; i < 18; i++) {
+                const el = document.createElement('div');
+                el.innerText = emojis[i % emojis.length];
+                el.className = 'absolute opacity-30 animate-float select-none';
+                el.style.left = Math.random() * 95 + 'vw';
+                el.style.top = Math.random() * 95 + 'vh';
+                el.style.fontSize = (Math.random() * 18 + 14) + 'px';
+                el.style.animationDelay = (Math.random() * 3) + 's';
+                el.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                container.appendChild(el);
+            }
+        }
+
+        // Move the "No" button to a safe random position inside the viewport
+        function moveNoButton(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            dodgeCount++;
+
+            // Switch button to fixed positioning on first dodge so it can roam freely anywhere on screen
+            if (!isEscaping) {
+                const rect = noBtn.getBoundingClientRect();
+                noBtn.style.position = 'fixed';
+                noBtn.style.left = rect.left + 'px';
+                noBtn.style.top = rect.top + 'px';
+                noBtn.style.margin = '0';
+                isEscaping = true;
+            }
+
+            // Calculate safe boundaries within the screen
+            const padding = 20;
+            const btnWidth = noBtn.offsetWidth || 100;
+            const btnHeight = noBtn.offsetHeight || 50;
+
+            const maxX = window.innerWidth - btnWidth - padding;
+            const maxY = window.innerHeight - btnHeight - padding;
+
+            let newX, newY;
+            const yesRect = yesBtn.getBoundingClientRect();
+
+            // Try up to 10 times to find a spot that doesn't overlap the Yes button
+            for (let attempt = 0; attempt < 10; attempt++) {
+                newX = Math.max(padding, Math.floor(Math.random() * maxX));
+                newY = Math.max(padding + 50, Math.floor(Math.random() * maxY)); // +50 avoids top customize button
+
+                const overlapsYes = !(
+                    newX + btnWidth < yesRect.left - 15 ||
+                    newX > yesRect.right + 15 ||
+                    newY + btnHeight < yesRect.top - 15 ||
+                    newY > yesRect.bottom + 15
+                );
+
+                if (!overlapsYes) break;
+            }
+
+            // Apply new position & slight playful tilt
+            const tilt = (Math.random() * 24 - 12).toFixed(1);
+            noBtn.style.left = newX + 'px';
+            noBtn.style.top = newY + 'px';
+            noBtn.style.transform = `rotate(${tilt}deg) scale(${Math.max(0.75, 1 - dodgeCount * 0.02)})`;
+
+            // Update button label & tease banner
+            noBtn.innerText = noButtonLabels[dodgeCount % noButtonLabels.length];
+            teaseText.innerText = funnyMessages[(dodgeCount - 1) % funnyMessages.length];
+            teaseText.style.opacity = '1';
+
+            // Grow the "Yes" button slightly every time she tries to click "No"
+            yesScale = Math.min(1.85, yesScale + 0.12);
+            yesBtn.style.transform = `scale(${yesScale})`;
+        }
+
+        // Trigger escape on hover (desktop), touchstart (mobile), and click
+        noBtn.addEventListener('mouseover', moveNoButton);
+        noBtn.addEventListener('touchstart', moveNoButton, { passive: false });
+        noBtn.addEventListener('click', moveNoButton);
+
+        // Handle "Yes" click
+        yesBtn.addEventListener('click', () => {
+            questionView.classList.add('hidden');
+            noBtn.classList.add('hidden');
+            successView.classList.remove('hidden');
+            successView.classList.add('flex');
+            launchConfetti();
+        });
+
+        // Replay / Reset
+        replayBtn.addEventListener('click', () => {
+            dodgeCount = 0;
+            yesScale = 1;
+            isEscaping = false;
+
+            yesBtn.style.transform = 'scale(1)';
+            noBtn.style.position = 'static';
+            noBtn.style.transform = 'none';
+            noBtn.innerText = 'No 😢';
+            noBtn.classList.remove('hidden');
+            teaseText.style.opacity = '0';
+
+            successView.classList.add('hidden');
+            successView.classList.remove('flex');
+            questionView.classList.remove('hidden');
+        });
+
+        // Confetti Celebration Effect
+        function launchConfetti() {
+            const colors = ['#f43f5e', '#ec4899', '#fb7185', '#fbbf24', '#a855f7', '#38bdf8'];
+            const shapes = ['💖', '✨', '🌸', '🎉', '💕'];
+
+            for (let i = 0; i < 65; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+
+                if (i % 3 === 0) {
+                    piece.innerText = shapes[i % shapes.length];
+                    piece.style.fontSize = (Math.random() * 14 + 14) + 'px';
+                } else {
+                    piece.style.width = (Math.random() * 8 + 6) + 'px';
+                    piece.style.height = (Math.random() * 8 + 6) + 'px';
+                    piece.style.backgroundColor = colors[i % colors.length];
+                    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                }
+
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                piece.style.animationDelay = (Math.random() * 0.6) + 's';
+
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 4500);
+            }
+        }
+
+        // Photo Upload Handling
+        function handleImageUpload(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const imgUrl = event.target.result;
+                displayPhoto.src = imgUrl;
+                successPhoto.src = imgUrl;
+                uploadLabel.innerText = `Selected: ${file.name} ✅`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        photoInput.addEventListener('change', (e) => {
+            handleImageUpload(e.target.files[0]);
+        });
+
+        quickPhotoBtn.addEventListener('click', () => {
+            photoInput.click();
+        });
+
+        // Modal Controls
+        toggleSetupBtn.addEventListener('click', () => {
+            setupModal.classList.remove('hidden');
+        });
+
+        closeSetupBtn.addEventListener('click', () => {
+            setupModal.classList.add('hidden');
+        });
+
+        saveSetupBtn.addEventListener('click', () => {
+            if (questionInput.value.trim()) {
+                displayQuestion.innerText = questionInput.value.trim();
+            }
+            displaySubtitle.innerText = subtitleInput.value.trim();
+            if (successInput.value.trim()) {
+                displaySuccess.innerText = successInput.value.trim();
+            }
+            setupModal.classList.add('hidden');
+        });
+
+        // Keep runaway button inside screen if window resizes
+        window.addEventListener('resize', () => {
+            if (isEscaping && !noBtn.classList.contains('hidden')) {
+                const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+                const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+                const currentX = parseFloat(noBtn.style.left) || 0;
+                const currentY = parseFloat(noBtn.style.top) || 0;
+                noBtn.style.left = Math.min(Math.max(20, currentX), maxX) + 'px';
+                noBtn.style.top = Math.min(Math.max(60, currentY), maxY) + 'px';
+            }
+        });
+
+        // Initialize background hearts on load
+        initBackgroundHearts();
+    </script>
+</body>
+</html>
